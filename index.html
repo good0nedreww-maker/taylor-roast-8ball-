@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Roast 8 Ball</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at top, #111, #000);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: white;
+      text-align: center;
+      user-select: none;
+    }
+
+    .ball {
+      width: 280px;
+      height: 280px;
+      background: black;
+      border-radius: 50%;
+      box-shadow:
+        inset -20px -20px 40px rgba(255,255,255,0.05),
+        inset 20px 20px 40px rgba(0,0,0,0.9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+    }
+
+    .message {
+      font-size: 1.25rem;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .message.show {
+      opacity: 1;
+    }
+
+    .hint {
+      margin-top: 25px;
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+
+    button {
+      margin-bottom: 20px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: none;
+      background: #444;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<button id="enableMotion">Tap to Begin (thanks Apple)</button>
+
+<div class="ball" id="ball">
+  <div id="message" class="message">
+    Shake me, Taylor.
+  </div>
+</div>
+
+<div class="hint">(Shake your phone or tap the ball)</div>
+
+<script>
+  // 🔒 NAME IS LOCKED
+  const name = "Taylor";
+
+  // 😈 ESCALATING ROAST TIERS
+  const roastLevels = [
+    [
+      `Hey ${name}, this isn’t going to help.`,
+      `${name}, bold choice coming here.`,
+      `I already don’t trust you, ${name}.`
+    ],
+    [
+      `${name}, you’re trying way too hard.`,
+      `Not great, ${name}. Not great.`,
+      `${name}, even this app is judging you.`
+    ],
+    [
+      `${name}, I’ve met loading screens with more purpose.`,
+      `${name}, confidence is doing a LOT of heavy lifting.`,
+      `You shook me for this? Really, ${name}?`
+    ],
+    [
+      `${name}, this is why people mute group chats.`,
+      `Somehow, ${name}, this keeps being your fault.`,
+      `${name}, I would explain it… but nah.`
+    ],
+    [
+      `${name}, I’m actively losing respect for you.`,
+      `${name}, please stop before it gets worse.`,
+      `Every shake makes this more embarrassing, ${name}.`
+    ],
+    [
+      `${name}, this is not the redemption arc you think it is.`,
+      `${name}, I need you to reflect. Deeply.`,
+      `You should’ve stopped earlier, ${name}.`
+    ],
+    [
+      `${name}, you absolutely blow.`,
+      `${name}, kiss my ass.`,
+      `This app regrets meeting you, ${name}.`
+    ],
+    [
+      `${name}, I’ve seen NPCs make better decisions.`,
+      `${name}, you are aggressively mid.`,
+      `Even autocorrect gave up on you, ${name}.`
+    ],
+    [
+      `${name}, this is getting sad now.`,
+      `At what point do you stop, ${name}?`,
+      `${name}, I am begging you to learn.`
+    ],
+    [
+      `Alright ${name}, put the phone down.`,
+      `${name}, this is your sign to log off.`,
+      `I’m done. You’re done. We’re done, ${name}.`
+    ]
+  ];
+
+  let shakeCount = 0;
+  let lastShake = 0;
+
+  const messageEl = document.getElementById("message");
+  const ball = document.getElementById("ball");
+  const enableBtn = document.getElementById("enableMotion");
+
+  function showRoast() {
+    const level = Math.min(
+      Math.floor(shakeCount / 2),
+      roastLevels.length - 1
+    );
+
+    const insults = roastLevels[level];
+    const roast = insults[Math.floor(Math.random() * insults.length)];
+
+    messageEl.textContent = roast;
+    messageEl.classList.remove("show");
+    void messageEl.offsetWidth;
+    messageEl.classList.add("show");
+
+    if (navigator.vibrate) navigator.vibrate(150);
+
+    shakeCount++;
+  }
+
+  ball.addEventListener("click", showRoast);
+
+  enableBtn.addEventListener("click", async () => {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      const permission = await DeviceMotionEvent.requestPermission();
+      if (permission === "granted") {
+        enableBtn.style.display = "none";
+        window.addEventListener("devicemotion", handleMotion);
+      } else {
+        enableBtn.textContent = "Motion denied 😬";
+      }
+    }
+  });
+
+  function handleMotion(event) {
+    const acc = event.accelerationIncludingGravity;
+    if (!acc) return;
+
+    const total = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+    const now = Date.now();
+
+    if (total > 28 && now - lastShake > 900) {
+      lastShake = now;
+      showRoast();
+    }
+  }
+</script>
+
+</body>
+</html>
